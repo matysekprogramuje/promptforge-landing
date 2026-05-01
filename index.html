@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PromptForge — Smarter Prompts, Instantly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,400&display=swap" rel="stylesheet" />
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; font-size: 16px; }
+
+:root {
+  --black: #0a0a0a;
+  --white: #f5f4f1;
+  --gray-1: #1a1a1a;
+  --gray-2: #2e2e2e;
+  --gray-3: #555;
+  --gray-4: #999;
+  --gray-5: #ccc;
+  --gray-6: #e8e8e5;
+  --gray-7: #f0efec;
+  --accent: #0a0a0a;
+  --line: 1px solid #d8d7d4;
+}
+
+body {
+  font-family: 'Space Grotesk', sans-serif;
+  background: var(--white);
+  color: var(--black);
+  min-height: 100vh;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── NAV ── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32px;
+  background: var(--white);
+  border-bottom: var(--line);
+  transition: background 0.3s;
+}
+
+.nav-logo {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--black);
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-icon {
+  width: 24px;
+  height: 24px;
+  background: var(--black);
+  border-radius: 5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.logo-icon svg { display: block; }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  list-style: none;
+}
+.nav-links li { border-left: var(--line); }
+.nav-links li:last-child { border-right: var(--line); }
+.nav-links a {
+  display: block;
+  padding: 0 20px;
+  height: 56px;
+  line-height: 56px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-3);
+  text-decoration: none;
+  transition: color 0.15s, background 0.15s;
+  white-space: nowrap;
+}
+.nav-links a:hover { color: var(--black); background: var(--gray-7); }
+.nav-links a.cta {
+  background: var(--black);
+  color: var(--white);
+  font-weight: 600;
+}
+.nav-links a.cta:hover { background: var(--gray-2); color: var(--white); }
+
+/* ── HERO ── */
+#hero {
+  padding-top: 56px;
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: var(--line);
+}
+
+.hero-left {
+  padding: 80px 64px 80px 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  border-right: var(--line);
+  position: relative;
+}
+
+.hero-kicker {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-4);
+  margin-bottom: 32px;
+  opacity: 0;
+  animation: fadeIn 0.5s 0.1s ease forwards;
+}
+
+.hero-title {
+  font-size: clamp(48px, 5.5vw, 80px);
+  font-weight: 700;
+  line-height: 1.0;
+  letter-spacing: -0.04em;
+  color: var(--black);
+  margin-bottom: 32px;
+  opacity: 0;
+  animation: fadeIn 0.6s 0.25s ease forwards;
+}
+
+.hero-sub {
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.65;
+  color: var(--gray-3);
+  max-width: 440px;
+  margin-bottom: 48px;
+  opacity: 0;
+  animation: fadeIn 0.6s 0.4s ease forwards;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  opacity: 0;
+  animation: fadeIn 0.6s 0.55s ease forwards;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 12px 22px;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: all 0.15s;
+  cursor: pointer;
+  border: none;
+  letter-spacing: -0.01em;
+}
+.btn-dark {
+  background: var(--black);
+  color: var(--white);
+}
+.btn-dark:hover { background: var(--gray-2); transform: translateY(-1px); }
+.btn-outline {
+  background: transparent;
+  color: var(--black);
+  border: var(--line);
+}
+.btn-outline:hover { background: var(--gray-7); transform: translateY(-1px); }
+
+.hero-meta {
+  margin-top: 48px;
+  padding-top: 32px;
+  border-top: var(--line);
+  display: flex;
+  gap: 40px;
+  opacity: 0;
+  animation: fadeIn 0.6s 0.7s ease forwards;
+}
+.hero-stat-num {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--black);
+}
+.hero-stat-label {
+  font-size: 12px;
+  color: var(--gray-4);
+  margin-top: 2px;
+  font-family: 'DM Mono', monospace;
+}
+
+.hero-right {
+  background: var(--gray-7);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 64px 56px;
+  opacity: 0;
+  animation: fadeIn 0.8s 0.6s ease forwards;
+}
+
+/* Window chrome */
+.window {
+  background: var(--white);
+  border: var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04);
+}
+.window-bar {
+  height: 38px;
+  background: var(--gray-7);
+  border-bottom: var(--line);
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 6px;
+}
+.wdot { width: 10px; height: 10px; border-radius: 50%; }
+.wdot.r { background: #FF5F57; }
+.wdot.y { background: #FEBC2E; }
+.wdot.g { background: #28C840; }
+.window-title {
+  flex: 1;
+  text-align: center;
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--gray-4);
+}
+.window-body { padding: 24px; display: flex; flex-direction: column; gap: 16px; }
+
+.field-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--gray-4);
+  margin-bottom: 6px;
+}
+.field-value {
+  font-size: 14px;
+  color: var(--gray-2);
+  line-height: 1.55;
+  padding: 12px 14px;
+  background: var(--gray-7);
+  border: var(--line);
+  border-radius: 4px;
+}
+
+.divider-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--gray-4);
+  letter-spacing: 0.08em;
+}
+.divider-label::before, .divider-label::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--gray-6);
+}
+
+.output-field {
+  font-size: 13px;
+  color: var(--gray-1);
+  line-height: 1.7;
+  padding: 14px;
+  background: var(--white);
+  border: var(--line);
+  border-radius: 4px;
+  min-height: 90px;
+  position: relative;
+}
+
+.cursor {
+  display: inline-block;
+  width: 2px;
+  height: 13px;
+  background: var(--black);
+  vertical-align: middle;
+  margin-left: 1px;
+  animation: blink 1s step-end infinite;
+}
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
+
+/* ── HOW IT WORKS ── */
+#how {
+  border-bottom: var(--line);
+}
+
+.how-header {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  border-bottom: var(--line);
+}
+.how-header-left {
+  padding: 64px 64px;
+  border-right: var(--line);
+}
+.how-header-right {
+  padding: 64px 64px;
+  display: flex;
+  align-items: center;
+}
+.section-kicker {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-4);
+  margin-bottom: 20px;
+}
+.section-title {
+  font-size: clamp(28px, 3vw, 44px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  color: var(--black);
+}
+.section-body {
+  font-size: 16px;
+  color: var(--gray-3);
+  line-height: 1.65;
+  max-width: 480px;
+}
+
+.steps-row {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+.step {
+  padding: 56px 48px;
+  border-right: var(--line);
+  position: relative;
+  transition: background 0.2s;
+}
+.step:last-child { border-right: none; }
+.step:hover { background: var(--gray-7); }
+
+.step-number {
+  font-family: 'DM Mono', monospace;
+  font-size: 72px;
+  font-weight: 300;
+  color: var(--gray-6);
+  line-height: 1;
+  margin-bottom: 32px;
+  letter-spacing: -0.04em;
+  transition: color 0.2s;
+}
+.step:hover .step-number { color: var(--gray-5); }
+
+.step-name {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--black);
+  margin-bottom: 14px;
+  line-height: 1.2;
+}
+.step-desc {
+  font-size: 14px;
+  color: var(--gray-3);
+  line-height: 1.65;
+}
+
+.step-connector {
+  position: absolute;
+  top: 56px;
+  right: -16px;
+  width: 32px;
+  height: 32px;
+  background: var(--white);
+  border: var(--line);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+  font-family: 'DM Mono', monospace;
+  font-size: 14px;
+  color: var(--gray-4);
+}
+.step:last-child .step-connector { display: none; }
+
+/* ── FEATURES ── */
+#features { border-bottom: var(--line); }
+
+.features-header {
+  padding: 64px 64px 48px;
+  border-bottom: var(--line);
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 40px;
+}
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.feat {
+  padding: 48px 40px;
+  border-right: var(--line);
+  border-bottom: var(--line);
+  transition: background 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.feat:hover { background: var(--gray-7); }
+.feat:nth-child(3n) { border-right: none; }
+.feat:nth-last-child(-n+3) { border-bottom: none; }
+
+.feat-tag {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-4);
+  margin-bottom: 24px;
+}
+
+.feat-name {
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--black);
+  margin-bottom: 12px;
+  line-height: 1.25;
+}
+.feat-desc {
+  font-size: 14px;
+  color: var(--gray-3);
+  line-height: 1.65;
+}
+
+/* learning profile bars */
+.profile-bars { margin-top: 28px; display: flex; flex-direction: column; gap: 10px; }
+.profile-row { display: grid; grid-template-columns: 90px 1fr 80px; align-items: center; gap: 12px; }
+.profile-key { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--gray-4); }
+.profile-bar-track { height: 2px; background: var(--gray-6); border-radius: 1px; }
+.profile-bar-fill { height: 100%; background: var(--black); border-radius: 1px; transition: width 1s ease; }
+.profile-val { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--gray-3); text-align: right; }
+
+/* ── DEMO ── */
+#demo { border-bottom: var(--line); }
+
+.demo-header {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: var(--line);
+}
+.demo-header-left {
+  padding: 64px;
+  border-right: var(--line);
+}
+.demo-header-right {
+  padding: 64px;
+  display: flex;
+  align-items: center;
+}
+
+.demo-body-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.demo-panel {
+  padding: 48px;
+}
+.demo-panel:first-child { border-right: var(--line); }
+
+.demo-panel-title {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-4);
+  margin-bottom: 20px;
+}
+
+.demo-input-box {
+  background: var(--gray-7);
+  border: var(--line);
+  border-radius: 4px;
+  padding: 16px;
+  font-size: 15px;
+  color: var(--gray-2);
+  line-height: 1.5;
+  margin-bottom: 24px;
+  font-style: italic;
+}
+
+.q-list { display: flex; flex-direction: column; gap: 8px; }
+.q-item {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: 10px;
+  align-items: baseline;
+  padding: 12px 14px;
+  border: var(--line);
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--gray-2);
+  line-height: 1.5;
+  transition: background 0.15s, border-color 0.15s;
+}
+.q-item:hover { background: var(--gray-7); border-color: var(--gray-5); }
+.q-num {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--gray-4);
+  padding-top: 2px;
+}
+
+.output-box {
+  border: var(--line);
+  border-radius: 4px;
+  padding: 20px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--gray-1);
+  background: var(--white);
+}
+.output-box mark {
+  background: var(--gray-6);
+  border-radius: 2px;
+  padding: 1px 4px;
+  color: var(--black);
+  font-weight: 500;
+}
+
+/* ── PRICING ── */
+#pricing { border-bottom: var(--line); }
+
+.pricing-header {
+  padding: 64px 64px 48px;
+  border-bottom: var(--line);
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.plan {
+  padding: 48px 40px;
+  border-right: var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  transition: background 0.2s;
+  position: relative;
+}
+.plan:hover { background: var(--gray-7); }
+.plan:last-child { border-right: none; }
+.plan.featured {
+  background: var(--black);
+}
+.plan.featured:hover { background: var(--gray-1); }
+
+.plan-name {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-4);
+  margin-bottom: 20px;
+}
+.plan.featured .plan-name { color: var(--gray-5); }
+
+.plan-price {
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  color: var(--black);
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.plan.featured .plan-price { color: var(--white); }
+.plan-price sup { font-size: 24px; vertical-align: super; font-weight: 500; }
+
+.plan-period {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--gray-4);
+  margin-bottom: 36px;
+}
+.plan.featured .plan-period { color: var(--gray-5); }
+
+.plan-divider { height: 1px; background: var(--gray-6); margin-bottom: 28px; }
+.plan.featured .plan-divider { background: var(--gray-2); }
+
+.plan-items { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.plan-item {
+  display: flex;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--gray-2);
+  line-height: 1.4;
+  align-items: baseline;
+}
+.plan.featured .plan-item { color: oklch(0.88 0 0); }
+.plan-item.dim { opacity: 0.3; }
+.plan-check {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--gray-4);
+  flex-shrink: 0;
+}
+.plan.featured .plan-check { color: var(--gray-5); }
+
+.plan-btn {
+  display: block;
+  margin-top: 36px;
+  padding: 13px;
+  text-align: center;
+  font-family: 'Space Grotesk', sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  border-radius: 4px;
+  text-decoration: none;
+  border: var(--line);
+  color: var(--black);
+  background: transparent;
+  transition: all 0.15s;
+  letter-spacing: -0.01em;
+}
+.plan-btn:hover { background: var(--black); color: var(--white); border-color: var(--black); }
+.plan.featured .plan-btn {
+  background: var(--white);
+  color: var(--black);
+  border-color: var(--white);
+}
+.plan.featured .plan-btn:hover { background: var(--gray-6); }
+
+.plan-popular {
+  position: absolute;
+  top: 20px; right: 20px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gray-5);
+  border: 1px solid var(--gray-3);
+  padding: 3px 8px;
+  border-radius: 2px;
+}
+
+/* ── FAQ ── */
+#faq { border-bottom: var(--line); }
+
+.faq-wrap {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+}
+.faq-left {
+  padding: 64px;
+  border-right: var(--line);
+}
+.faq-right {
+  padding: 0;
+}
+.faq-item {
+  border-bottom: var(--line);
+}
+.faq-item:last-child { border-bottom: none; }
+
+.faq-q {
+  padding: 24px 48px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--black);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  user-select: none;
+  transition: background 0.15s;
+}
+.faq-q:hover { background: var(--gray-7); }
+
+.faq-toggle {
+  font-family: 'DM Mono', monospace;
+  font-size: 18px;
+  color: var(--gray-4);
+  flex-shrink: 0;
+  transition: transform 0.25s;
+  line-height: 1;
+}
+.faq-item.open .faq-toggle { transform: rotate(45deg); }
+
+.faq-a {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+  font-size: 14px;
+  color: var(--gray-3);
+  line-height: 1.75;
+}
+.faq-a-inner { padding: 0 48px 24px; }
+.faq-item.open .faq-a { max-height: 300px; }
+
+/* ── DOWNLOAD ── */
+#download { border-bottom: var(--line); }
+
+.download-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.download-left {
+  padding: 80px 64px;
+  border-right: var(--line);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+}
+.download-right {
+  background: var(--black);
+  padding: 80px 64px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 32px;
+}
+
+.download-title {
+  font-size: clamp(36px, 4vw, 60px);
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.0;
+  color: var(--black);
+}
+.download-sub {
+  font-size: 16px;
+  color: var(--gray-3);
+  line-height: 1.65;
+  max-width: 400px;
+}
+
+.dl-btns { display: flex; flex-direction: column; gap: 10px; align-items: flex-start; }
+
+.dl-app-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--black);
+  color: var(--white);
+  padding: 12px 20px;
+  border-radius: 4px;
+  text-decoration: none;
+  transition: all 0.15s;
+  min-width: 200px;
+}
+.dl-app-btn:hover { background: var(--gray-2); transform: translateY(-1px); }
+
+.dl-app-icon {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.dl-app-icon svg { display: block; }
+.dl-app-label { display: flex; flex-direction: column; }
+.dl-app-label span:first-child { font-size: 10px; color: var(--gray-5); font-family: 'DM Mono', monospace; }
+.dl-app-label span:last-child { font-size: 15px; font-weight: 600; }
+
+.dl-dmg {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--gray-4);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 4px 0;
+  transition: color 0.15s;
+}
+.dl-dmg:hover { color: var(--black); }
+
+.dl-note {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: var(--gray-5);
+  letter-spacing: 0.02em;
+}
+
+/* Right panel — dark */
+.dl-right-title {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--white);
+  line-height: 1.1;
+}
+.dl-right-sub {
+  font-size: 14px;
+  color: var(--gray-4);
+  line-height: 1.65;
+  max-width: 320px;
+}
+
+.terminal {
+  background: var(--gray-1);
+  border: 1px solid var(--gray-2);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.terminal-bar {
+  height: 34px;
+  background: #111;
+  border-bottom: 1px solid var(--gray-2);
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  gap: 6px;
+}
+.terminal-body {
+  padding: 20px;
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  line-height: 1.9;
+  color: #aaa;
+}
+.terminal-body .t-dim { color: #555; }
+.terminal-body .t-white { color: #eee; }
+.terminal-body .t-ok { color: #6c6; }
+.terminal-body .t-prompt { color: #888; }
+
+/* ── FOOTER ── */
+footer {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1fr;
+  border-top: var(--line);
+}
+.footer-col {
+  padding: 40px 40px;
+  border-right: var(--line);
+}
+.footer-col:last-child { border-right: none; }
+.footer-brand {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.footer-tagline { font-size: 12px; color: var(--gray-4); font-family: 'DM Mono', monospace; }
+.footer-col-title { font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gray-4); margin-bottom: 16px; }
+.footer-links { display: flex; flex-direction: column; gap: 10px; }
+.footer-links a { font-size: 13px; color: var(--gray-3); text-decoration: none; transition: color 0.15s; }
+.footer-links a:hover { color: var(--black); }
+.footer-copy { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--gray-5); margin-top: 8px; }
+
+/* ── SCROLL REVEAL ── */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.55s ease, transform 0.55s ease;
+}
+.reveal.up { opacity: 1; transform: translateY(0); }
+.rd1 { transition-delay: 0.08s; }
+.rd2 { transition-delay: 0.16s; }
+.rd3 { transition-delay: 0.24s; }
+.rd4 { transition-delay: 0.32s; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(16px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <div class="logo-icon">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M7 1L2 7H6L5 11L10 5H6L7 1Z" fill="white"/>
+      </svg>
+    </div>
+    PromptForge
+  </a>
+  <ul class="nav-links">
+    <li><a href="#how">How it works</a></li>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#faq">FAQ</a></li>
+    <li><a href="#download" class="cta">Download Free</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-left">
+    <div class="hero-kicker">macOS App — v1.0</div>
+    <h1 class="hero-title">Your AI prompts,<br/>engineered.</h1>
+    <p class="hero-sub">You type a rough idea. PromptForge asks five sharp questions, learns how you think, and returns a precise prompt ready to drop into any AI — every time.</p>
+    <div class="hero-actions">
+      <a href="#download" class="btn btn-dark">Download for Mac</a>
+      <a href="#demo" class="btn btn-outline">See demo</a>
+    </div>
+    <div class="hero-meta">
+      <div>
+        <div class="hero-stat-num">5×</div>
+        <div class="hero-stat-label">better outputs</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">&lt;30s</div>
+        <div class="hero-stat-label">to forge a prompt</div>
+      </div>
+      <div>
+        <div class="hero-stat-num">0</div>
+        <div class="hero-stat-label">data stored online</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <div class="window">
+      <div class="window-bar">
+        <div class="wdot r"></div>
+        <div class="wdot y"></div>
+        <div class="wdot g"></div>
+        <div class="window-title">PromptForge</div>
+      </div>
+      <div class="window-body">
+        <div>
+          <div class="field-label">Your idea</div>
+          <div class="field-value">write me a cover letter</div>
+        </div>
+
+        <div class="divider-label">forging</div>
+
+        <div>
+          <div class="field-label">Output</div>
+          <div class="output-field" id="hero-out"><span class="cursor"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section id="how">
+  <div class="how-header">
+    <div class="how-header-left reveal">
+      <div class="section-kicker">How it works</div>
+      <h2 class="section-title">Three<br/>steps.</h2>
+    </div>
+    <div class="how-header-right reveal rd1">
+      <p class="section-body">No prompt engineering degree needed. Drop in a vague idea, answer a few focused questions, get a polished prompt. PromptForge handles the craft — you handle the ideas.</p>
+    </div>
+  </div>
+
+  <div class="steps-row">
+    <div class="step reveal">
+      <div class="step-number">01</div>
+      <div class="step-name">Drop in a rough idea</div>
+      <p class="step-desc">Any fragment will do — a sentence, a keyword, a half-formed thought. PromptForge doesn't need polish to get started.</p>
+      <div class="step-connector">→</div>
+    </div>
+    <div class="step reveal rd1">
+      <div class="step-number">02</div>
+      <div class="step-name">Answer five questions</div>
+      <p class="step-desc">Five targeted questions about goal, audience, tone, format, and context. Quick to answer, critical to quality.</p>
+      <div class="step-connector">→</div>
+    </div>
+    <div class="step reveal rd2">
+      <div class="step-number">03</div>
+      <div class="step-name">Use the forged prompt</div>
+      <p class="step-desc">A complete, detailed prompt lands on your clipboard. Drop it into ChatGPT, Claude, Midjourney — anywhere you work.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="features-header reveal">
+    <div>
+      <div class="section-kicker">Features</div>
+      <h2 class="section-title">Built for serious<br/>AI users.</h2>
+    </div>
+    <p class="section-body" style="max-width:420px;">Not a chrome extension, not a chatbot wrapper. A native macOS app that lives in your workflow and gets smarter every time you use it.</p>
+  </div>
+
+  <div class="features-grid">
+    <div class="feat reveal">
+      <div class="feat-tag">01 — Core</div>
+      <div class="feat-name">Adaptive learning profile</div>
+      <p class="feat-desc">PromptForge builds a model of how you work — your preferred tone, detail level, output format, and domain focus. Over time it asks fewer questions because it already knows your answers.</p>
+      <div class="profile-bars">
+        <div class="profile-row">
+          <span class="profile-key">Tone</span>
+          <div class="profile-bar-track"><div class="profile-bar-fill" style="width:82%;"></div></div>
+          <span class="profile-val">Professional</span>
+        </div>
+        <div class="profile-row">
+          <span class="profile-key">Detail</span>
+          <div class="profile-bar-track"><div class="profile-bar-fill" style="width:65%;"></div></div>
+          <span class="profile-val">Thorough</span>
+        </div>
+        <div class="profile-row">
+          <span class="profile-key">Format</span>
+          <div class="profile-bar-track"><div class="profile-bar-fill" style="width:90%;"></div></div>
+          <span class="profile-val">Structured</span>
+        </div>
+        <div class="profile-row">
+          <span class="profile-key">Domain</span>
+          <div class="profile-bar-track"><div class="profile-bar-fill" style="width:74%;"></div></div>
+          <span class="profile-val">Tech / Dev</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="feat reveal rd1">
+      <div class="feat-tag">02 — Intelligence</div>
+      <div class="feat-name">Questions that actually matter</div>
+      <p class="feat-desc">Not a generic checklist. The questions PromptForge asks are generated dynamically based on your input — only what's actually missing. No bloat, no busywork.</p>
+    </div>
+
+    <div class="feat reveal rd2">
+      <div class="feat-tag">03 — Privacy</div>
+      <div class="feat-name">Everything stays on your Mac</div>
+      <p class="feat-desc">Your prompt history, learning profile, and answers are stored locally — never on our servers. API calls go direct to the AI provider. We see nothing.</p>
+    </div>
+
+    <div class="feat reveal">
+      <div class="feat-tag">04 — Workflow</div>
+      <div class="feat-name">Global keyboard shortcut</div>
+      <p class="feat-desc">Summon PromptForge from anywhere on macOS with a hotkey. No app switching, no context loss. Forge a prompt in any app and paste it immediately.</p>
+    </div>
+
+    <div class="feat reveal rd1">
+      <div class="feat-tag">05 — History</div>
+      <div class="feat-name">Searchable prompt library</div>
+      <p class="feat-desc">Every forged prompt is saved locally with its original idea and answers. Search, refine, and reuse past prompts without starting from zero.</p>
+    </div>
+
+    <div class="feat reveal rd2">
+      <div class="feat-tag">06 — Power users</div>
+      <div class="feat-name">Bring your own API key</div>
+      <p class="feat-desc">Connect your own OpenAI or Anthropic key. Use PromptForge without any per-prompt limits from us — you pay only the fractional API cost, typically under a cent.</p>
+    </div>
+  </div>
+</section>
+
+<!-- DEMO -->
+<section id="demo">
+  <div class="demo-header">
+    <div class="demo-header-left reveal">
+      <div class="section-kicker">Live demo</div>
+      <h2 class="section-title">Rough idea<br/>in. Precision<br/>prompt out.</h2>
+    </div>
+    <div class="demo-header-right reveal rd1">
+      <p class="section-body">A vague "write a blog post about AI" becomes a structured, actionable prompt in under 30 seconds. Here's exactly how it plays out.</p>
+    </div>
+  </div>
+
+  <div class="demo-body-grid">
+    <div class="demo-panel reveal">
+      <div class="demo-panel-title">Input + Questions</div>
+      <div class="demo-input-box">"write a blog post about AI"</div>
+      <div class="demo-panel-title">PromptForge asks…</div>
+      <div class="q-list">
+        <div class="q-item"><span class="q-num">01</span><span>Who is the target audience — general public, developers, or business leaders?</span></div>
+        <div class="q-item"><span class="q-num">02</span><span>What aspect of AI should the post focus on — trends, tools, ethics, or a case study?</span></div>
+        <div class="q-item"><span class="q-num">03</span><span>What tone — educational, opinionated, conversational, or technical?</span></div>
+        <div class="q-item"><span class="q-num">04</span><span>Target length — short read (500w), medium (1000w), or deep dive (2000w+)?</span></div>
+        <div class="q-item"><span class="q-num">05</span><span>Should it include a call to action? If so, what should readers do next?</span></div>
+      </div>
+    </div>
+    <div class="demo-panel reveal rd1" style="background: var(--gray-7);">
+      <div class="demo-panel-title">Forged prompt</div>
+      <div class="output-box">
+        Write a <mark>1,000-word blog post</mark> aimed at <mark>business leaders and decision-makers</mark> evaluating how AI tools can improve team productivity in 2025.<br/><br/>
+        Focus on <mark>practical adoption strategies</mark> — real tools, real workflows, measurable ROI. Use a <mark>confident, authoritative tone</mark> that respects the reader's intelligence without being overly technical.<br/><br/>
+        Structure: compelling hook, 3–4 sections with subheadings, closing <mark>call to action</mark> inviting readers to book a free AI readiness assessment.<br/><br/>
+        Avoid hype. Ground every claim in concrete examples.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <div class="pricing-header reveal">
+    <div class="section-kicker">Pricing</div>
+    <h2 class="section-title">Start free.<br/>Own it forever.</h2>
+  </div>
+
+  <div class="pricing-grid">
+    <div class="plan reveal">
+      <div class="plan-name">Free</div>
+      <div class="plan-price"><sup>$</sup>0</div>
+      <div class="plan-period">forever</div>
+      <div class="plan-divider"></div>
+      <div class="plan-items">
+        <div class="plan-item"><span class="plan-check">+</span>15 prompts / month</div>
+        <div class="plan-item"><span class="plan-check">+</span>Up to 3 questions per prompt</div>
+        <div class="plan-item"><span class="plan-check">+</span>Prompt history — 30 days</div>
+        <div class="plan-item"><span class="plan-check">+</span>Clipboard copy</div>
+        <div class="plan-item dim"><span class="plan-check">—</span>Adaptive learning profile</div>
+        <div class="plan-item dim"><span class="plan-check">—</span>Global shortcut</div>
+        <div class="plan-item dim"><span class="plan-check">—</span>Own API key</div>
+      </div>
+      <a href="#download" class="plan-btn">Download free</a>
+    </div>
+
+    <div class="plan featured reveal rd1">
+      <div class="plan-popular">Most popular</div>
+      <div class="plan-name">Pro</div>
+      <div class="plan-price"><sup>$</sup>29</div>
+      <div class="plan-period">one-time · no subscription</div>
+      <div class="plan-divider"></div>
+      <div class="plan-items">
+        <div class="plan-item"><span class="plan-check">+</span>Unlimited prompts</div>
+        <div class="plan-item"><span class="plan-check">+</span>Up to 5 questions per prompt</div>
+        <div class="plan-item"><span class="plan-check">+</span>Full prompt history</div>
+        <div class="plan-item"><span class="plan-check">+</span>Adaptive learning profile</div>
+        <div class="plan-item"><span class="plan-check">+</span>Global keyboard shortcut</div>
+        <div class="plan-item"><span class="plan-check">+</span>Priority model access</div>
+        <div class="plan-item"><span class="plan-check">+</span>Bring your own API key</div>
+      </div>
+      <a href="#download" class="plan-btn">Get Pro — $29</a>
+    </div>
+
+    <div class="plan reveal rd2">
+      <div class="plan-name">Team</div>
+      <div class="plan-price"><sup>$</sup>79</div>
+      <div class="plan-period">per seat · one-time</div>
+      <div class="plan-divider"></div>
+      <div class="plan-items">
+        <div class="plan-item"><span class="plan-check">+</span>Everything in Pro</div>
+        <div class="plan-item"><span class="plan-check">+</span>Shared prompt library</div>
+        <div class="plan-item"><span class="plan-check">+</span>Admin seat management</div>
+        <div class="plan-item"><span class="plan-check">+</span>Custom AI model config</div>
+        <div class="plan-item"><span class="plan-check">+</span>Priority email support</div>
+        <div class="plan-item"><span class="plan-check">+</span>Volume discounts — 5+ seats</div>
+        <div class="plan-item"><span class="plan-check">+</span>Team learning profiles</div>
+      </div>
+      <a href="mailto:hello@promptforge.app" class="plan-btn">Contact us</a>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq">
+  <div class="faq-wrap">
+    <div class="faq-left reveal">
+      <div class="section-kicker">FAQ</div>
+      <h2 class="section-title">Common<br/>questions.</h2>
+    </div>
+    <div class="faq-right">
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">How does PromptForge learn my style?<span class="faq-toggle">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Every time you answer a clarifying question, PromptForge updates a local profile stored only on your device. Over time it learns your preferred tone, detail level, domain focus, and output format — so it can ask fewer questions and generate better results without you having to repeat yourself.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Which AI models does it use?<span class="faq-toggle">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">PromptForge currently uses Claude and GPT-4o to generate your forged prompts. Pro users get access to the latest model versions as they're released. The output prompt works with any AI — ChatGPT, Claude, Gemini, Midjourney, and more.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Is my data private?<span class="faq-toggle">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Yes, completely. Your prompt history and learning profile are stored locally on your Mac and never sent to our servers. API calls go directly to the AI provider under your agreement. We never see, store, or train on your content.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">What macOS version is required?<span class="faq-toggle">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">PromptForge requires macOS 14 (Sonoma) or later. It is a native Swift app built for Apple Silicon and Intel Macs. A Windows version is on the roadmap.</div></div>
+      </div>
+      <div class="faq-item">
+        <div class="faq-q" onclick="toggleFaq(this)">Is the $29 Pro price really one-time?<span class="faq-toggle">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Yes. Pay once, own Pro forever — including all future updates. No subscription traps. If we ever release a meaningfully different tier, existing Pro customers always get a loyalty discount.</div></div>
+      </div>
+      <div class="faq-item" style="border-bottom:none;">
+        <div class="faq-q" onclick="toggleFaq(this)">Can I bring my own API key?<span class="faq-toggle">+</span></div>
+        <div class="faq-a"><div class="faq-a-inner">Yes — Pro users can connect their own OpenAI or Anthropic API key. No per-prompt limits from us; you pay only the fractional API cost directly — typically under a cent per prompt.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DOWNLOAD -->
+<section id="download">
+  <div class="download-grid">
+    <div class="download-left reveal">
+      <div>
+        <div class="section-kicker">Get PromptForge</div>
+        <h2 class="download-title">Download.<br/>Forge.</h2>
+      </div>
+      <p class="download-sub">Free for macOS. No account, no credit card. Takes thirty seconds to install.</p>
+      <div class="dl-btns">
+        <a href="#" class="dl-app-btn">
+          <div class="dl-app-icon">
+            <svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M14.5 10.5c0-2.2 1.8-3.2 1.9-3.3-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.7.8-3.4.8-.7 0-1.8-.8-3-.8C5 5.5 3 6.8 2 8.8c-2 3.5-.5 8.7 1.5 11.5.9 1.4 2.1 2.9 3.6 2.8 1.4-.1 2-.9 3.7-.9 1.7 0 2.2.9 3.7.8 1.5 0 2.6-1.4 3.6-2.8.7-1 1-1.9 1.1-2-.1-.1-2.7-1.1-2.7-3.7z" fill="white"/>
+              <path d="M12.2 3.5c.8-1 1.4-2.3 1.2-3.5-1.2.1-2.6.8-3.5 1.8-.7.8-1.4 2.1-1.2 3.3 1.3.1 2.7-.6 3.5-1.6z" fill="white"/>
+            </svg>
+          </div>
+          <div class="dl-app-label">
+            <span>Download on the</span>
+            <span>Mac App Store</span>
+          </div>
+        </a>
+        <button class="dl-dmg">or download .dmg directly</button>
+      </div>
+      <div class="dl-note">macOS 14+ &nbsp;·&nbsp; Apple Silicon &amp; Intel &nbsp;·&nbsp; Free to start</div>
+    </div>
+
+    <div class="download-right reveal rd1">
+      <div>
+        <div class="dl-right-title">Works in your<br/>flow, not<br/>against it.</div>
+      </div>
+      <p class="dl-right-sub">A global hotkey, instant clipboard copy, and a learning profile that means fewer questions over time. The fastest path from idea to prompt.</p>
+      <div class="terminal">
+        <div class="terminal-bar">
+          <div class="wdot r"></div>
+          <div class="wdot y"></div>
+          <div class="wdot g"></div>
+        </div>
+        <div class="terminal-body">
+          <div><span class="t-dim">$</span> <span class="t-white">promptforge "pitch deck intro"</span></div>
+          <div><span class="t-dim">  Analyzing input...</span></div>
+          <div><span class="t-dim">  Generating questions (3/5)...</span></div>
+          <div><span class="t-dim">  Synthesizing prompt...</span></div>
+          <div><span class="t-ok">  Copied to clipboard.</span></div>
+          <div>&nbsp;</div>
+          <div><span class="t-prompt">  Ready in 12s</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-col">
+    <div class="footer-brand">
+      <div class="logo-icon">
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+          <path d="M7 1L2 7H6L5 11L10 5H6L7 1Z" fill="white"/>
+        </svg>
+      </div>
+      PromptForge
+    </div>
+    <div class="footer-tagline">Prompt engineering,<br/>automated.</div>
+    <div class="footer-copy" style="margin-top:24px;">© 2026 PromptForge</div>
+  </div>
+  <div class="footer-col">
+    <div class="footer-col-title">Product</div>
+    <div class="footer-links">
+      <a href="#how">How it works</a>
+      <a href="#features">Features</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#download">Download</a>
+    </div>
+  </div>
+  <div class="footer-col">
+    <div class="footer-col-title">Company</div>
+    <div class="footer-links">
+      <a href="#">About</a>
+      <a href="#">Blog</a>
+      <a href="#">Twitter</a>
+      <a href="#">Contact</a>
+    </div>
+  </div>
+  <div class="footer-col">
+    <div class="footer-col-title">Legal</div>
+    <div class="footer-links">
+      <a href="#">Privacy Policy</a>
+      <a href="#">Terms of Service</a>
+      <a href="#">Security</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/* FAQ */
+function toggleFaq(el) {
+  const item = el.closest('.faq-item');
+  const isOpen = item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i => i.classList.remove('open'));
+  if (!isOpen) item.classList.add('open');
+}
+
+/* Scroll reveal */
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('up'); observer.unobserve(e.target); }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+/* Hero typing */
+const out = document.getElementById('hero-out');
+const txt = "Write a professional cover letter for a Senior Product Designer role at a fintech startup.\n\nTone: confident, not arrogant. Highlight: 6 yrs experience, 3 shipped consumer apps, cross-functional leadership. Format: 3 short paragraphs. Open with a hook referencing the company mission.";
+let i = 0;
+function type() {
+  if (i < txt.length) {
+    out.textContent = txt.slice(0, i + 1);
+    i++;
+    setTimeout(type, i < 40 ? 30 : 14);
+  }
+}
+setTimeout(type, 1800);
+</script>
+</body>
+</html>
